@@ -230,3 +230,19 @@ The root-cause bug (a silently-missing index feed defaulting to a fabricated NEU
 of halting) is fixed and guarded against recurrence (`T-GUARD-1`, branch
 `fix/index-eod-missing-guard`): any future occurrence will now skip scoring entirely and alert,
 rather than silently producing a wrong regime that looks like a normal day.
+
+---
+
+# Known limits of paper fills (added 2026-11-26)
+
+Read-only audit of the 16 filled, closed paper positions (6 of them count toward the 60). No config or code was changed.
+
+- Entries are booked at the day's open, even though the order may fill later in the day (fill times run from 09:14 to 15:33 WIB). A stock that rises after the open is bought cheaper on paper than it would be in a real account.
+- TP1 sales and add-on buys can be stamped after the close and booked at that day's open price. A real account following the end-of-day alert would buy at the next open.
+- Two stops (SGER, SMMT) were booked at prices that never traded that day. Both make paper look worse than a real account would have done.
+- Two exits (PACK, PPGL) happened while the stock was suspended, so nobody could have sold at those prices.
+- Since 2026-10-19 the IDX auto-reject floor (ARB) is 7%, and the engine cannot detect a 7% ARB-locked bar. Exits on such days are booked as if the stock could be sold. All 16 closed trades closed before that date, so the current result is not affected. Later ones may be.
+- No slippage is modelled. Fees are (0.18% buy, 0.28% sell).
+- 91% of the paper profit comes from one trade (SEMA).
+
+The holdout is a fair test of whether the rules have an edge. It is not a forecast of rupiah returns in a real account; expect real results to be 0 to 20 percent lower (an estimate from the audit, not a measured number).
